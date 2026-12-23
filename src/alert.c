@@ -22,20 +22,35 @@ static AppTimer *alert_lib_timer = NULL;
 static TextLayer *alert_lib_title_layer, *alert_lib_body_layer;
 static Layer *alert_lib_background_layer;
 
-#ifdef PBL_ROUND
-//On round displays, the alert is a box centered in the largest square that fits the circle
+#if defined(PBL_ROUND) || defined(PBL_PLATFORM_EMERY) || defined(PBL_PLATFORM_FLINT)
+#define ALERT_CENTERED
+#endif
+
+#ifdef ALERT_CENTERED
+//On the newer displays, the alert is a box centered on the screen; on round ones, in the largest square that fits the circle
+#ifdef PBL_PLATFORM_FLINT
+#define ALERT_TITLE_FONT FONT_KEY_GOTHIC_18
+#define ALERT_BODY_FONT FONT_KEY_GOTHIC_14
+#define ALERT_TITLE_HEIGHT 26
+#define ALERT_CENTERED_HEIGHT 96
+//A little lower, so the box doesn't cover the drinks row on the small display
+#define ALERT_CENTERED_OFFSET 8
+#else
 #define ALERT_TITLE_FONT FONT_KEY_GOTHIC_24
 #define ALERT_BODY_FONT FONT_KEY_GOTHIC_18
-#define ALERT_BORDER_INSET 5
 #define ALERT_TITLE_HEIGHT 34
+#define ALERT_CENTERED_HEIGHT 130
+#endif
+#ifndef ALERT_CENTERED_OFFSET
+#define ALERT_CENTERED_OFFSET 0
+#endif
+#define ALERT_BORDER_INSET 5
 
-#define ALERT_ROUND_HEIGHT 130
-
-static GRect alert_round_frame(Window *window)
+static GRect alert_centered_frame(Window *window)
 {
 	const GRect bounds = layer_get_bounds(window_get_root_layer(window));
-	const int16_t inset = bounds.size.w * 15 / 100 + 1;
-	return GRect(inset, (bounds.size.h - ALERT_ROUND_HEIGHT) / 2, bounds.size.w - inset * 2, ALERT_ROUND_HEIGHT);
+	const int16_t inset = PBL_IF_ROUND_ELSE(bounds.size.w * 15 / 100 + 1, 8);
+	return GRect(inset, (bounds.size.h - ALERT_CENTERED_HEIGHT) / 2 + ALERT_CENTERED_OFFSET, bounds.size.w - inset * 2, ALERT_CENTERED_HEIGHT);
 }
 #endif
 
@@ -106,7 +121,7 @@ static void alert_bg_update_proc(Layer *layer, GContext *ctx)
 	graphics_context_set_fill_color(ctx, GColorWhite);
 	graphics_context_set_stroke_color(ctx, GColorBlack);
 
-#ifdef PBL_ROUND
+#ifdef ALERT_CENTERED
 	const GRect bounds = layer_get_bounds(layer);
 	const GRect border = grect_inset(bounds, GEdgeInsets(ALERT_BORDER_INSET));
 	graphics_fill_rect(ctx, bounds, 5, GCornersAll);
@@ -138,8 +153,8 @@ void alert_show(Window *window, const char *title, const char *body, const int d
 	//Prevent dereferencing on multiple spawns
 	if(alert_lib_is_visible == false)
 	{
-#ifdef PBL_ROUND
-		const GRect frame = alert_round_frame(window);
+#ifdef ALERT_CENTERED
+		const GRect frame = alert_centered_frame(window);
 		const int16_t content_x = frame.origin.x + ALERT_BORDER_INSET * 2;
 		const int16_t content_w = frame.size.w - ALERT_BORDER_INSET * 4;
 		const int16_t body_y = frame.origin.y + ALERT_BORDER_INSET + ALERT_TITLE_HEIGHT + 4;

@@ -1,3 +1,3 @@
-var Clay = require('./vendor/pebble-clay');
+var Clay = require('@rebble/clay');
 var clayConfig = require('./config.json');
 new Clay(clayConfig);
