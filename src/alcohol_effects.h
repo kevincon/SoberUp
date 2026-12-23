@@ -2,7 +2,7 @@
 #define MAX_MESSAGE_COLUMN 3
 #define TICKS_PER_ROTATION 4
 
-static const char const* kMessages[9][MAX_MESSAGE_COLUMN] = {
+static const char* const kMessages[9][MAX_MESSAGE_COLUMN] = {
     {"", "", ""},
     {"Mild euphoria", "Relaxation", "Joyousness"},
     {"Blunted feelings", "Disinhibition", "Extroversion"},

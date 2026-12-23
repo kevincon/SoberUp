@@ -3,7 +3,7 @@
   "author": "Kevin Conley",
   "private": true,
   "dependencies": {
-    "pebble-clay": "^1.0.4"
+    "@rebble/clay": "^1.1.0"
   },
   "keywords": [
     "pebble-app"
@@ -51,7 +51,10 @@
     },
     "targetPlatforms": [
       "aplite",
-      "basalt"
+      "basalt",
+      "emery",
+      "flint",
+      "gabbro"
     ],
     "capabilities": [
       "configurable"
